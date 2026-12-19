@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { profile, founder, achievements, education, certifications } from '../data'
+import TrophyRoom from '../three/TrophyRoom'
 
 export const Section = ({ id, title, intro, children }) => (
   <section id={id} className="section" aria-labelledby={id + '-t'}>
@@ -27,15 +28,30 @@ export function Cards({ projects }) {
     <Link key={p.id} to={`/project/${p.id}`} className="pcard glass reveal" style={{ '--c': p.color }}>
       <h3>{p.name}</h3><p className="tag">{p.tag}</p><p>{p.summary}</p><span className="more">Open project details</span></Link>))}</div>
 }
-export function Trophies() {
-  return (
-    <Section id="trophies" title="Trophy room">
-      <div className="split"><svg className="trophy" viewBox="0 0 100 120" role="img" aria-label="Golden trophy">
-        <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stopColor="#ffe9a6" /><stop offset="1" stopColor="#d9972b" /></linearGradient></defs>
-        <path d="M25 10h50v30a25 25 0 0 1-50 0zM25 18H8c0 20 8 28 20 30M75 18h17c0 20-8 28-20 30" fill="url(#g)" stroke="#ffd27a" strokeWidth="3" />
-        <rect x="45" y="62" width="10" height="26" fill="url(#g)" /><rect x="28" y="88" width="44" height="14" rx="3" fill="url(#g)" /></svg>
-        <div className="list">{achievements.map(a => <div key={a.title} className="glass item reveal"><h3>{a.title}</h3><p>{a.note}</p></div>)}</div></div>
-    </Section>)
+export function Trophies({ reduced = false }) {
+  const [selectedId, setSelectedId] = useState(null)
+  const selected = achievements.find(a => a.id === selectedId)
+  const choose = id => setSelectedId(current => current === id ? null : id)
+  return <Section id="trophies" title="Trophy room" intro="A little constellation of wins, builds, and milestones. Select a trophy to open its record.">
+    <TrophyRoom items={achievements} selectedId={selectedId} onSelect={choose} reduced={reduced} />
+    <div className="trophy-awards" role="group" aria-label="Achievement records">
+      {achievements.map((a, i) => <button key={a.id} type="button" className={'trophy-award' + (selectedId === a.id ? ' active' : '')}
+        style={{ '--award-color': a.color }} aria-pressed={selectedId === a.id} onClick={() => choose(a.id)}>
+        <span className="award-index">{String(i + 1).padStart(2, '0')}</span>
+        <span className="award-title">{a.title}{a.subtitle && <small>{a.subtitle}</small>}</span>
+        <span className="award-result">{a.award}</span>
+      </button>)}
+    </div>
+    <article className="achievement-record" aria-live="polite">
+      {selected ? <>
+        <span className="record-kicker">RECORD {String(achievements.indexOf(selected) + 1).padStart(2, '0')} / ACHIEVEMENT ARCHIVE</span>
+        <h3>{selected.title}{selected.subtitle ? ` — ${selected.subtitle}` : ''}</h3>
+        <span className="record-award" style={{ '--award-color': selected.color }}>{selected.award}</span>
+        <p>{selected.note}</p>
+        {selected.certificate ? <a className="btn" href={selected.certificate} target="_blank" rel="noreferrer">View certificate</a> : <small className="certificate-note">Certificate file not added.</small>}
+      </> : <><span className="record-kicker">AWARD ARCHIVE / 08 ITEMS</span><h3>Choose a trophy to open its story.</h3><p>Click one in the 3D room or select an achievement record below it.</p></>}
+    </article>
+  </Section>
 }
 export const Founder = () => (
   <Section id="founder" title={founder.company}><p className="lead reveal">{founder.text}</p></Section>)

@@ -40,7 +40,7 @@ function Home({ reduced }) {
     <Section id="stack" title="Technology solar system" intro="Select a planet to see which projects use it.">
       <Lazy3D label="Interactive 3D solar system of technologies"><SolarSystem techs={techs} reduced={reduced} onSelect={setTech} /></Lazy3D>
       <div className="glass item tech-info" aria-live="polite">{tech ? <><h3 style={{ color: tech.color }}>{tech.name}</h3><p>Used in: {tech.used.join(', ')}</p></> : <p>No planet selected.</p>}</div></Section>
-    <Trophies /><Founder /><Timeline /><Contact />
+    <Trophies reduced={reduced} /><Founder /><Timeline /><Contact />
     <footer>© {new Date().getFullYear()} {profile.name}</footer></main>)
 }
 export default function App() {

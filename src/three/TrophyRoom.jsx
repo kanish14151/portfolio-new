@@ -10,19 +10,19 @@ const CUP_PROFILE = [
   new THREE.Vector2(0.12, 0.37), new THREE.Vector2(0.08, 0.22), new THREE.Vector2(0, 0.2),
 ]
 
-function FloatingTrophy({ item, index, position, selected, onSelect }) {
+function FloatingTrophy({ item, index, position, selected, onSelect, reduced }) {
   const cup = useRef()
   useFrame((state) => {
     if (!cup.current) return
-    cup.current.position.y = 0.54 + Math.sin(state.clock.elapsedTime * 0.8 + index) * 0.09
-    cup.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.3 + index * 1.3) * 0.18
+    cup.current.position.y = 0.54 + (reduced ? 0 : Math.sin(state.clock.elapsedTime * 0.8 + index) * 0.09)
+    cup.current.rotation.y = reduced ? 0 : Math.sin(state.clock.elapsedTime * 0.3 + index * 1.3) * 0.18
   })
   const choose = e => { e.stopPropagation(); onSelect(item.id) }
   const color = new THREE.Color(item.color || '#d7a94f')
   return <group position={position} onClick={choose} onPointerOver={() => { document.body.style.cursor = 'pointer' }} onPointerOut={() => { document.body.style.cursor = '' }}>
     <mesh position={[0, -0.02, 0]}><cylinderGeometry args={[0.66, 0.74, 0.16, 40]} /><meshStandardMaterial color="#25352e" metalness={0.65} roughness={0.35} /></mesh>
     <mesh position={[0, 0.08, 0]}><torusGeometry args={[0.58, 0.018, 8, 40]} /><meshStandardMaterial color={color} metalness={0.7} roughness={0.25} /></mesh>
-    <group ref={cup} onClick={choose}>
+    <group ref={cup}>
       <mesh position={[0, 0.16, 0]}><cylinderGeometry args={[0.105, 0.14, 0.38, 20]} /><meshStandardMaterial color={color} metalness={0.8} roughness={0.22} /></mesh>
       <mesh position={[0, 0.02, 0]}><cylinderGeometry args={[0.2, 0.25, 0.08, 24]} /><meshStandardMaterial color={color} metalness={0.8} roughness={0.2} /></mesh>
       <mesh position={[0, 0.54, 0]}><latheGeometry args={[CUP_PROFILE, 40]} /><meshStandardMaterial color={color} metalness={0.82} roughness={0.2} emissive={selected ? item.color : '#000000'} emissiveIntensity={selected ? 0.14 : 0} side={THREE.DoubleSide} /></mesh>
@@ -39,7 +39,7 @@ function FloatingTrophy({ item, index, position, selected, onSelect }) {
   </group>
 }
 
-function TrophyStage({ items, selectedId, onSelect }) {
+function TrophyStage({ items, selectedId, onSelect, reduced }) {
   const { size, camera } = useThree()
   const compact = size.width < 680
   useEffect(() => {
@@ -54,7 +54,7 @@ function TrophyStage({ items, selectedId, onSelect }) {
     <pointLight position={[-5, 7, 6]} color="#f2c978" intensity={48} />
     <pointLight position={[6, 3, -4]} color="#c27e4f" intensity={32} />
     <pointLight position={[0, -2, 5]} color="#789781" intensity={15} />
-    <Stars radius={35} depth={22} count={compact ? 260 : 650} factor={2} fade speed={0.12} />
+    <Stars radius={35} depth={22} count={compact ? 260 : 650} factor={2} fade speed={reduced ? 0 : 0.12} />
     <mesh position={[0, -1.65, -0.4]} rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[40, 30]} /><meshStandardMaterial color="#18251f" metalness={0.28} roughness={0.68} />
     </mesh>
@@ -65,17 +65,17 @@ function TrophyStage({ items, selectedId, onSelect }) {
       const column = compact ? 2 : 4, col = i % column, row = Math.floor(i / column)
       const x = compact ? (col ? 1.18 : -1.18) : (col - 1.5) * 2.45
       const y = compact ? 2.5 - row * 1.62 : (row ? -1.35 : 1.25)
-      return <FloatingTrophy key={item.id} item={item} index={i} selected={selectedId === item.id} onSelect={onSelect} position={[x, y, 0]} />
+      return <FloatingTrophy key={item.id} item={item} index={i} selected={selectedId === item.id} onSelect={onSelect} position={[x, y, 0]} reduced={reduced} />
     })}
     <OrbitControls enablePan={false} enableZoom={false} enableDamping dampingFactor={0.07}
       minPolarAngle={Math.PI * 0.38} maxPolarAngle={Math.PI * 0.62} />
   </>
 }
 
-export default function TrophyRoom({ items, selectedId, onSelect }) {
+export default function TrophyRoom({ items, selectedId, onSelect, reduced = false }) {
   return <div className="trophy-scene">
     <Canvas dpr={[1, 1.4]} camera={{ position: [0, 0.2, 14], fov: 38 }} gl={{ antialias: true, powerPreference: 'high-performance' }}>
-      <TrophyStage items={items} selectedId={selectedId} onSelect={onSelect} />
+      <TrophyStage items={items} selectedId={selectedId} onSelect={onSelect} reduced={reduced} />
     </Canvas>
     <span className="scene-hint">DRAG TO LOOK AROUND · SELECT A TROPHY</span>
   </div>
