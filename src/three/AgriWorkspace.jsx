@@ -1,26 +1,65 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Html, OrbitControls, Stars } from '@react-three/drei'
+import { Html, OrbitControls, RoundedBox, Stars, Text } from '@react-three/drei'
 import * as THREE from 'three'
 
-function FlowerBloom({ scale = 1 }) {
+function Petal({ angle, index, sepal = false, detail = true }) {
+  const { surface, veins } = useMemo(() => {
+    const steps = 20, across = 10, positions = [], colors = [], indices = []
+    const base = new THREE.Color(sepal ? '#386e45' : index % 2 ? '#d93678' : '#ea478c')
+    const tip = new THREE.Color(sepal ? '#81a55b' : '#fa8eaa')
+    const point = (t, u) => {
+      const profile = Math.pow(Math.sin(Math.PI * t), 0.62) * (0.2 + 0.8 * t)
+      const width = (sepal ? 0.16 : 0.38) * profile
+      const ripple = Math.sin(t * Math.PI * 20 + index * 1.7) * (sepal ? 0.009 : 0.022) * Math.pow(Math.abs(u), 5) * Math.sin(Math.PI * t)
+      const x = u * width + Math.sign(u) * ripple
+      const y = t * (sepal ? 0.44 : 0.82)
+      const z = 0.12 * Math.sin(Math.PI * t) * (1 - u * u) + 0.055 * u * u * Math.sin(Math.PI * t) + 0.018 * Math.sin(4 * Math.PI * t + u) * u
+      return [x, y, z]
+    }
+    for (let iy = 0; iy <= steps; iy++) {
+      const t = iy / steps
+      for (let ix = 0; ix <= across; ix++) {
+        const u = ix / across * 2 - 1
+        positions.push(...point(t, u))
+        const shade = base.clone().lerp(tip, Math.min(0.8, t * 0.42 + (1 - Math.abs(u)) * 0.28))
+        colors.push(shade.r, shade.g, shade.b)
+        if (iy < steps && ix < across) {
+          const a = iy * (across + 1) + ix, b = a + across + 1
+          indices.push(a, b, a + 1, b, b + 1, a + 1)
+        }
+      }
+    }
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+    geometry.setIndex(indices); geometry.computeVertexNormals()
+    const detailCurves = []
+    if (detail && !sepal) {
+      detailCurves.push(new THREE.CatmullRomCurve3(Array.from({ length: 8 }, (_, i) => new THREE.Vector3(...point(0.08 + i * 0.12, 0)))))
+      for (let t = 0.22; t < 0.82; t += 0.2) for (const side of [-1, 1]) {
+        detailCurves.push(new THREE.CatmullRomCurve3([new THREE.Vector3(...point(t, 0)), new THREE.Vector3(...point(t + 0.08, side * 0.58)), new THREE.Vector3(...point(t + 0.15, side * 0.9))]))
+      }
+    }
+    return { surface: geometry, veins: detailCurves.map((curve, i) => new THREE.TubeGeometry(curve, i ? 8 : 20, i ? 0.0028 : 0.006, 5, false)) }
+  }, [angle, detail, index, sepal])
+  return <group position={[Math.sin(angle) * 0.1, Math.cos(angle) * 0.1, sepal ? -0.08 : index * 0.008]} rotation={[0, 0, -angle]}>
+    <mesh geometry={surface} castShadow><meshStandardMaterial vertexColors roughness={0.48} metalness={0.025} side={THREE.DoubleSide} /></mesh>
+    {veins.map((geometry, i) => <mesh key={i} geometry={geometry}><meshStandardMaterial color={i ? '#f49ab1' : '#ffc0ca'} roughness={0.56} /></mesh>)}
+  </group>
+}
+
+function FlowerBloom({ scale = 1, detail = true }) {
   return <group scale={scale}>
-    {Array.from({ length: 6 }, (_, i) => {
-      const a = i * Math.PI / 3
-      return <mesh key={i} position={[Math.sin(a) * 0.3, Math.cos(a) * 0.3, 0]} rotation={[0, 0, -a]} scale={[0.28, 0.51, 0.12]}>
-        <sphereGeometry args={[1, 24, 20]} />
-        <meshStandardMaterial color={i % 2 ? '#df3478' : '#f04b91'} roughness={0.43} metalness={0.08} side={THREE.DoubleSide} />
-      </mesh>
-    })}
-    <mesh position={[0, 0, 0.1]} scale={[0.21, 0.2, 0.15]}>
-      <sphereGeometry args={[1, 20, 16]} /><meshStandardMaterial color="#bb365d" roughness={0.5} />
-    </mesh>
-    <group position={[0.02, 0.02, 0.2]}>
-      <mesh position={[0, 0.28, 0]} rotation={[0, 0, -0.16]}><cylinderGeometry args={[0.024, 0.038, 0.58, 8]} /><meshStandardMaterial color="#efc54d" /></mesh>
-      {Array.from({ length: 7 }, (_, i) => {
-        const a = i * Math.PI * 2 / 7
-        return <mesh key={i} position={[Math.cos(a) * 0.08, 0.49 + Math.sin(a) * 0.08, 0]}>
-          <sphereGeometry args={[0.045, 10, 10]} /><meshStandardMaterial color="#ffd86c" emissive="#b87b22" emissiveIntensity={0.2} />
+    {Array.from({ length: 5 }, (_, i) => <Petal key={`sepal-${i}`} angle={i * Math.PI * 2 / 5} index={i} sepal />)}
+    {Array.from({ length: 5 }, (_, i) => <Petal key={`petal-${i}`} angle={i * Math.PI * 2 / 5 + 0.18} index={i} detail={detail} />)}
+    <mesh position={[0, 0, 0.12]} scale={[0.17, 0.16, 0.11]}><sphereGeometry args={[1, 20, 16]} /><meshStandardMaterial color="#8e274e" roughness={0.55} /></mesh>
+    <group position={[0, 0.015, 0.18]} rotation={[Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0.25, 0]}><cylinderGeometry args={[0.025, 0.04, 0.48, 10]} /><meshStandardMaterial color="#efbd48" roughness={0.5} /></mesh>
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = i * Math.PI * 2 / 8, radius = i < 4 ? 0.055 : 0.085
+        return <mesh key={i} position={[Math.cos(a) * radius, 0.48 + Math.sin(a) * radius, 0]}>
+          <sphereGeometry args={[i < 4 ? 0.034 : 0.043, 10, 10]} /><meshStandardMaterial color={i < 4 ? '#f1c34f' : '#f7d66d'} emissive="#a65b19" emissiveIntensity={0.14} />
         </mesh>
       })}
     </group>
@@ -95,16 +134,30 @@ function NetworkGlobe() {
 
 function Phone() {
   return <group position={[-2.08, -0.23, 0.62]} rotation={[0.06, 0.13, -0.12]}>
-    <mesh><boxGeometry args={[1.18, 2.22, 0.16]} /><meshStandardMaterial color="#11181a" metalness={0.6} roughness={0.27} /></mesh>
-    <mesh position={[0, 0, 0.09]}><boxGeometry args={[1.06, 2.08, 0.025]} /><meshStandardMaterial color="#152322" roughness={0.25} /></mesh>
-    <mesh position={[0, 0.68, 0.111]}><planeGeometry args={[0.72, 0.78]} /><meshBasicMaterial color="#253d31" /></mesh>
-    <group position={[0, 0.67, 0.14]}><FlowerBloom scale={0.38} /></group>
-    <mesh position={[0, -0.25, 0.12]}><boxGeometry args={[0.68, 0.018, 0.012]} /><meshBasicMaterial color="#58bba5" /></mesh>
-    {[0, 1, 2, 3].map(i => <mesh key={i} position={[-0.28 + i * 0.13, -0.53 + (i % 2) * 0.05, 0.12]}>
-      <boxGeometry args={[0.055, 0.16 + (i % 2) * 0.1, 0.018]} /><meshBasicMaterial color={i === 3 ? '#d65a91' : '#45b8a6'} />
+    <RoundedBox args={[1.2, 2.27, 0.17]} radius={0.13} smoothness={8} castShadow>
+      <meshStandardMaterial color="#151b1d" metalness={0.82} roughness={0.24} />
+    </RoundedBox>
+    <RoundedBox position={[0, 0, 0.087]} args={[1.08, 2.12, 0.025]} radius={0.105} smoothness={8}>
+      <meshStandardMaterial color="#05090a" roughness={0.2} metalness={0.18} />
+    </RoundedBox>
+    <mesh position={[0, 0, 0.104]}><planeGeometry args={[1.01, 2.04]} /><meshStandardMaterial color="#13231f" roughness={0.3} metalness={0.04} /></mesh>
+    <Text position={[0, 0.87, 0.125]} fontSize={0.074} color="#e4eee5" anchorX="center" anchorY="middle" letterSpacing={0.04}>FIELD SCAN</Text>
+    <mesh position={[0, 0.76, 0.124]}><boxGeometry args={[0.74, 0.012, 0.01]} /><meshBasicMaterial color="#6bb6a4" /></mesh>
+    <mesh position={[0, 0.3, 0.12]}><boxGeometry args={[0.82, 0.83, 0.012]} /><meshBasicMaterial color="#1f362e" /></mesh>
+    <group position={[0, 0.29, 0.17]}><FlowerBloom scale={0.37} detail={false} /></group>
+    {[[-0.39, 0.68, 0.18, 0.014], [-0.39, -0.08, 0.18, 0.014], [-0.39, 0.3, 0.014, 0.2], [0.39, 0.3, 0.014, 0.2], [0.39, 0.68, 0.18, 0.014], [0.39, -0.08, 0.18, 0.014], [0, 0.68, 0.18, 0.014]].map(([x, y, w, h], i) =>
+      <mesh key={i} position={[x, y, 0.13]}><boxGeometry args={[w, h, 0.01]} /><meshBasicMaterial color="#b4c68c" /></mesh>)}
+    <Text position={[0, -0.22, 0.13]} fontSize={0.059} color="#f2edf0" anchorX="center" anchorY="middle">HIBISCUS  ·  98%</Text>
+    <Text position={[-0.28, -0.37, 0.13]} fontSize={0.043} color="#77ccb8" anchorX="left" anchorY="middle">CONFIDENCE</Text>
+    {[0, 1, 2, 3, 4, 5].map(i => <mesh key={i} position={[-0.31 + i * 0.12, -0.59 + (i % 3) * 0.05, 0.13]}>
+      <boxGeometry args={[0.055, 0.12 + (i % 3) * 0.07, 0.015]} /><meshBasicMaterial color={i === 4 ? '#d96b9c' : '#4baf9f'} />
     </mesh>)}
-    <mesh position={[0, -0.88, 0.13]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.1, 0.1, 0.025, 24]} /><meshBasicMaterial color="#e8dfc9" /></mesh>
-    <mesh position={[0, 1.04, 0.105]}><boxGeometry args={[0.25, 0.035, 0.02]} /><meshBasicMaterial color="#070b0c" /></mesh>
+    <Text position={[0, -0.77, 0.13]} fontSize={0.042} color="#bbc6b8" anchorX="center" anchorY="middle">SOIL   WATER   LIGHT</Text>
+    <mesh position={[0, -1.02, 0.115]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.09, 0.09, 0.02, 32]} /><meshStandardMaterial color="#d4d9d1" metalness={0.25} roughness={0.32} /></mesh>
+    <mesh position={[0, 1.08, 0.09]}><boxGeometry args={[0.27, 0.035, 0.025]} /><meshStandardMaterial color="#05090b" roughness={0.26} /></mesh>
+    <mesh position={[0.61, 0.43, 0]}><boxGeometry args={[0.055, 0.32, 0.06]} /><meshStandardMaterial color="#586164" metalness={0.82} roughness={0.26} /></mesh>
+    <mesh position={[-0.61, 0.63, 0]}><boxGeometry args={[0.055, 0.22, 0.06]} /><meshStandardMaterial color="#586164" metalness={0.82} roughness={0.26} /></mesh>
+    <mesh position={[-0.61, 0.31, 0]}><boxGeometry args={[0.055, 0.35, 0.06]} /><meshStandardMaterial color="#586164" metalness={0.82} roughness={0.26} /></mesh>
   </group>
 }
 

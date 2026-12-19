@@ -14,7 +14,14 @@ export const founder = {
   text: 'I founded SJ (Infinix AI Lumora) to turn applied AI research into products people can use.',
 }
 export const achievements = [
-  { title: 'VTech Hackathon', note: 'Built Multi-Agent Intelligent News Discovery for the event.' },
+  { id:'innovista-25', title:"Innovista '25", award:'First Prize', note:"First Prize at Innovista '25.", color:'#d7a94f' },
+  { id:'ml-matrices', title:'ML Matrices', award:'First Prize', note:'First Prize at ML Matrices.', color:'#83b8ae' },
+  { id:'zayathon', title:'Zayathon', award:'Special Prize', note:'Special Prize at Zayathon.', color:'#d78665' },
+  { id:'kongu-project-expo', title:'Kongu Engineering College', subtitle:'Project Expo', award:'Special Prize', note:'Special Prize at the Kongu Engineering College Project Expo.', color:'#bf9acb' },
+  { id:'iit-delhi-hackathon', title:'IIT Delhi Hackathon', award:'Round 1', note:'Reached Round 1 of the IIT Delhi Hackathon.', color:'#93a9cf' },
+  { id:'tata-imagination', title:'Tata Imagination Challenge', award:'Round 3', note:'Reached Round 3 of the Tata Imagination Challenge.', color:'#e2b97c' },
+  { id:'sih-internal', title:'SIH Internal Hackathon', award:'Rank Holder', note:'Rank holder at the SIH Internal Hackathon.', color:'#7da77e' },
+  { id:'vtech-hackathon', title:'VTech Hackathon', award:'Project Showcase', note:'Built Multi-Agent Intelligent News Discovery for the event.', color:'#d1786c' },
 ]
 export const education = [] // { when:'', title:'', place:'' }
 export const certifications = [] // { when:'', title:'', place:'' }
