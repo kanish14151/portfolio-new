@@ -23,16 +23,26 @@ export const achievements = [
   { id:'sih-internal', title:'SIH Internal Hackathon', award:'Rank Holder', note:'Rank holder at the SIH Internal Hackathon.', color:'#7da77e' },
   { id:'vtech-hackathon', title:'VTech Hackathon', award:'Project Showcase', note:'Built Multi-Agent Intelligent News Discovery for the event.', color:'#d1786c' },
 ]
-export const education = [] // { when:'', title:'', place:'' }
-export const certifications = [] // { when:'', title:'', place:'' }
+export const education = [
+  { when:'2024–2028', title:'B.E. AI & ML', place:'Sona College of Technology' },
+]
+export const certifications = [
+  { title:'Digital 101', place:'NASSCOM' },
+  { title:'Design Thinking — Elite', place:'NPTEL' },
+  { title:'HCI — Silver', place:'NPTEL' },
+  { title:'Machine Learning — Elite', place:'NPTEL' },
+  { title:'Python Programming', place:'Infosys' },
+  { title:'Machine Learning', place:'Infosys' },
+  { title:'React', place:'HackerRank' },
+]
 
 export const projects = [
-  { id:'agrisynapse', name:'AgriSynapse', tag:'AI + IoT Smart Agriculture', color:'#64836a', workspace:true,
+  { id:'agrisynapse', name:'AgriSynapse', tag:'AI + IoT Smart Agriculture', color:'#64836a', workspace:'agri',
     summary:'Smart agriculture that connects IoT field sensing with AI decision support.',
     problem:'Farm decisions depend on field conditions that change constantly and are hard to monitor by hand.',
     solution:'IoT devices collect field data and AI models turn it into recommendations a farmer can act on.',
     tech:['AI','IoT','Machine Learning'], flow:['Field sensors','Data pipeline','AI model','Farmer insights'], github:'', demo:'', shots:[] },
-  { id:'q-shield-x', name:'Q-SHIELD X', tag:'Hybrid Quantum ML for Healthcare', color:'#a47759',
+  { id:'q-shield-x', name:'Q-SHIELD X', tag:'Hybrid Quantum ML for Healthcare', color:'#a47759', workspace:'quantum',
     summary:'A hybrid quantum and classical machine learning approach for healthcare.',
     problem:'Healthcare data is complex, and classical models alone may miss useful structure.',
     solution:'Combines quantum machine learning with classical models in one hybrid pipeline.',
@@ -42,12 +52,12 @@ export const projects = [
     problem:'Readers face too much news and too little time to find what matters.',
     solution:'Several specialised agents search, filter and summarise stories together.',
     tech:['Multi-Agent Systems','AI'], flow:['Source discovery','Filtering agent','Summary agent','Reader feed'], github:'', demo:'', shots:[] },
-  { id:'orbitalsense-ai', name:'OrbitalSense AI', tag:'Satellite Routing', color:'#687f91',
+  { id:'orbitalsense-ai', name:'OrbitalSense AI', tag:'Satellite Routing', color:'#687f91', workspace:'orbit',
     summary:'AI-assisted routing for satellite networks.',
     problem:'Satellite links change as orbits move, so fixed routes quickly go stale.',
     solution:'An AI routing layer picks paths as network conditions change.',
     tech:['AI','Routing','Satellite Systems'], flow:['Network state','AI router','Selected path','Delivery'], github:'', demo:'', shots:[] },
-  { id:'smart-tourist-planner', name:'Smart Tourist Planner', tag:'Gemini-powered application', color:'#c39851',
+  { id:'smart-tourist-planner', name:'Smart Tourist Planner', tag:'Gemini-powered application', color:'#c39851', workspace:'tourism',
     summary:'A trip planning app powered by Google Gemini.',
     problem:'Planning a trip means juggling many sources and preferences.',
     solution:'Gemini turns a traveller’s preferences into a day-by-day plan.',

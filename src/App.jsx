@@ -27,11 +27,10 @@ function Home({ reduced }) {
     return () => ctx.revert()
   }, [reduced])
   return (<main>
-    <header className="hero" id="top"><div className="canvas bg" aria-hidden="true"><Suspense fallback={null}><HeroScene reduced={reduced} /></Suspense></div>
+    <header className="hero" id="top"><div className="canvas bg" role="img" aria-label="Rotating portrait card surrounded by interactive 3D project workspaces"><Suspense fallback={null}><HeroScene reduced={reduced} onSelect={id => navigate('/project/' + id)} /></Suspense></div>
       <div className="hero-copy"><p className="hero-kicker">Independent mind · Applied intelligence</p><h1>{profile.name}</h1><p className="title">{profile.title}</p><p className="tagline">{profile.tagline}</p>
         <div className="links"><button className="btn primary" onClick={() => go('projects')}>Explore Projects</button>
           {profile.resume && <a className="btn" href={profile.resume} download>Download Resume</a>}</div></div>
-      <figure className="hero-portrait"><img src="/kanish-portrait.jpeg" alt="Kanish S, AI/ML developer and founder" /><figcaption>THE PERSON BEHIND THE BUILDS <span>01 / 06</span></figcaption></figure>
     </header>
     <About />
     <Section id="projects" title="Project galaxy" intro="Select a planet, or use the cards below, to open a project.">

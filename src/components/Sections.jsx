@@ -32,12 +32,12 @@ export function Trophies({ reduced = false }) {
   const [selectedId, setSelectedId] = useState(null)
   const selected = achievements.find(a => a.id === selectedId)
   const choose = id => setSelectedId(current => current === id ? null : id)
-  return <Section id="trophies" title="Trophy room" intro="A little constellation of wins, builds, and milestones. Select a trophy to open its record.">
+  return <Section id="trophies" title="Medal archive" intro="A collection of hard-earned milestones, cast as individual medals. Select one to open its record.">
     <TrophyRoom items={achievements} selectedId={selectedId} onSelect={choose} reduced={reduced} />
     <div className="trophy-awards" role="group" aria-label="Achievement records">
       {achievements.map((a, i) => <button key={a.id} type="button" className={'trophy-award' + (selectedId === a.id ? ' active' : '')}
         style={{ '--award-color': a.color }} aria-pressed={selectedId === a.id} onClick={() => choose(a.id)}>
-        <span className="award-index">{String(i + 1).padStart(2, '0')}</span>
+        <span className="award-index" aria-hidden="true"><i>{String(i + 1).padStart(2, '0')}</i></span>
         <span className="award-title">{a.title}{a.subtitle && <small>{a.subtitle}</small>}</span>
         <span className="award-result">{a.award}</span>
       </button>)}
@@ -49,7 +49,7 @@ export function Trophies({ reduced = false }) {
         <span className="record-award" style={{ '--award-color': selected.color }}>{selected.award}</span>
         <p>{selected.note}</p>
         {selected.certificate ? <a className="btn" href={selected.certificate} target="_blank" rel="noreferrer">View certificate</a> : <small className="certificate-note">Certificate file not added.</small>}
-      </> : <><span className="record-kicker">AWARD ARCHIVE / 08 ITEMS</span><h3>Choose a trophy to open its story.</h3><p>Click one in the 3D room or select an achievement record below it.</p></>}
+      </> : <><span className="record-kicker">MEDAL ARCHIVE / 08 ITEMS</span><h3>Choose a medal to open its story.</h3><p>Click one in the 3D room or select an achievement record below it.</p></>}
     </article>
   </Section>
 }
@@ -59,7 +59,7 @@ export function Timeline() {
   const rows = [...education.map(e => ({ ...e, k: 'Education' })), ...certifications.map(e => ({ ...e, k: 'Certification' }))]
   if (!rows.length) return null
   return <Section id="timeline" title="Education and certifications"><ol className="tl">{rows.map((r, i) => (
-    <li key={i} className="glass reveal"><b>{r.when}</b><h3>{r.title}</h3><p>{r.k}, {r.place}</p></li>))}</ol></Section>
+    <li key={i} className="glass reveal"><b>{r.when || r.k}</b><h3>{r.title}</h3><p>{r.place}</p></li>))}</ol></Section>
 }
 const endpoint = import.meta.env.VITE_FORM_ENDPOINT
 export function Contact() {
